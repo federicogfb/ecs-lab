@@ -1,0 +1,41 @@
+version: '3'
+
+services:
+
+  db:
+    container_name: db
+    restart: always
+    build:
+      context: ./db/
+      dockerfile: Dockerfile
+    environment:
+      MYSQL_ROOT_PASSWORD: "rootpass"
+      MYSQL_DATABASE: "sample"
+      MYSQL_USER: "sampleuser"
+      MYSQL_PASSWORD: "samplepass"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  php-front:
+    container_name: php-front
+    restart: always
+    image: joaquinsr/php-app
+    # build:
+    #   context: ./frontend/
+    #   dockerfile: Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: sample
+      DB_USERNAME: sampleuser
+      DB_PASSWORD: samplepass
+    ports:
+      - "80:80"
+    depends_on:
+      - db
+
+
+volumes:
+  mysql_data:
